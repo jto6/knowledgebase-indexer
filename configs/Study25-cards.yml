@@ -6,7 +6,9 @@ directories:
     - "/home/jon/MyGoogleDrive"
     - "/home/jon/TIGoogleDrive"
     - "/home/jon/dev"
+    - "/mnt/JServer/JServerHomes/jon/Projects/SelfDev/Scholars"   # White Wizard (Brooke Castillo) course cards
   exclude:
+    - "**/@eaDir/**"           # Synology thumbnail folders on the NAS
     - "**/node_modules/**"
     - "**/.git/**"
     - "**/build/**"
