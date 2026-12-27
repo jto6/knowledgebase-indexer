@@ -102,6 +102,16 @@ class TestDirContentChanged:
         delta = KnowledgebaseIndexer._dir_content_delta(seg, d / '.kb')
         assert delta['new'] == ['CLAUDE.md']
 
+    def test_reader_summary_is_not_a_new_source(self, tmp_path):
+        # R-UPD-STALE-007: <stem>.summary.md is the reader's summary of a
+        # source that already has a card; it must not get one of its own.
+        d = _make_dir(tmp_path, {'talk.md': 'transcript'})
+        (d / 'talk.summary.md').write_text('summary')
+        seg = {'cards': [{'slug': 'talk', 'source': '../talk.md',
+                          'source_hash': _sha(d / 'talk.md')}]}
+        delta = KnowledgebaseIndexer._dir_content_delta(seg, d / '.kb')
+        assert delta['new'] == []
+
     def test_changed_source_is_stale(self, tmp_path):
         d = _make_dir(tmp_path, {'A.mm': 'alpha'})
         seg = {'cards': [{'slug': 'a', 'source': '../A.mm',
@@ -751,6 +761,7 @@ class TestUnmanagedScan:
 
     def test_only_card_sources_counted(self, tmp_path):
         _tree(tmp_path, {'d/CLAUDE.md': 'x', 'd/x.mm.md': 'x',
+                         'd/s.summary.md': 'x',
                          'd/y.kb.md': 'x', 'd/z.pdf': 'x', 'd/w.py': 'x',
                          'd/f.conflict1.mm': 'x', 'e/real.markdown': 'x'})
         _, other = _scan(tmp_path)

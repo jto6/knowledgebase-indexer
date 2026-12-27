@@ -69,6 +69,7 @@ BUILTIN_TYPES = [
 _DEFAULT_SOURCE_EXCLUDE = [
     '*.conflict*',   # Google Drive / OneDrive sync-conflict artefacts
     '*.mm.md',       # mm2md converted outputs (derived, not source)
+    '*.summary.md',  # /distill -save summaries; the card is made from the original (D15)
     'CLAUDE.md',     # Claude Code project instructions — never a KB source
 ]
 

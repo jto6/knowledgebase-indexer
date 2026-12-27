@@ -279,7 +279,7 @@ Manifest field semantics: `docs/REFERENCE.md` §3; command behavior: §5.7–5.8
 - **R-UPD-STALE-004**: Treat files in the manifest's `excluded:` section as tracked-and-unchanged while their recorded hash matches; mark stale on drift; deletion of an absorbed or excluded file is never staleness (its entry is pruned at the next reconcile)
 - **R-UPD-STALE-005**: Treat a card entry without a `source_hash` as tracked-but-uncomparable; it must not surface its own source as new
 - **R-UPD-STALE-006**: Treat card entries marked `status: pending` as unfinished work — the directory stays stale until their bodies are authored
-- **R-UPD-STALE-007**: New-source detection excludes the built-in source patterns (`*.conflict*`, `*.mm.md`, `CLAUDE.md`) plus the nearest ancestor kb.yml's `source_exclude`; that kb.yml's `override_default_source_exclude` lifts the named built-in patterns (exact match) for its subtree
+- **R-UPD-STALE-007**: New-source detection excludes the built-in source patterns (`*.conflict*`, `*.mm.md`, `*.summary.md`, `CLAUDE.md`) plus the nearest ancestor kb.yml's `source_exclude`; that kb.yml's `override_default_source_exclude` lifts the named built-in patterns (exact match) for its subtree
 
 ### 6.2 Delta Handoff
 - **R-UPD-DELTA-001**: Write a per-directory content delta file and invoke `claude -p '/kb-card --delta <file>'`; fall back to plain `/kb-card` only when the delta cannot be written
