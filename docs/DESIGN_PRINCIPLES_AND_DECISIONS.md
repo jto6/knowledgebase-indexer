@@ -22,12 +22,17 @@ scattered across many directories. Two consumers need fast, high-signal access
 to its essence:
 
 - **Human review (purpose #1).** The mind holds a limited working set. Jon wants
-  a distilled, periodically-reviewable summary of the key concepts per source,
-  usable as an index, with a link back to the full material to dig deeper.
+  a periodically-reviewable *index* of what he has: the key concepts of each
+  source at a glance, with a link back to the full material to dig deeper. What
+  he reviews is the generated index, not the individual cards that feed it.
 - **Claude / agent retrieval (purpose #2).** Claude Code — especially the
   advisory council members (e.g. Rev. Samuel Grace, the pastor, over BSFL) —
   needs to find and pull relevant knowledge for the current context, with low
   token cost and fast search.
+
+Both purposes are about *finding* knowledge and knowing it exists. Neither makes
+a card the place to read or study a source: a summary meant for reading is an
+ordinary document outside `.kb/` (see §2.1 and D24).
 
 ## 2. Core Architecture — Three Layers
 
@@ -45,6 +50,33 @@ everything centralized is *generated* from it.** A hand-maintained central
 database is the thing to avoid — it duplicates content and goes stale silently.
 A *derived* central index can never be wrong for long, because it is rebuilt.
 
+### 2.1 Two Systems: Indexing and Cards
+
+Two separate concerns work together here:
+
+- **The indexer (`kbi`) indexes knowledge.** It finds files across the file
+  system and generates navigational indexes from them, through a handler per
+  supported format. It does not need cards: it can index markdown and mind maps
+  directly.
+- **The card system (`/kb-card`) summarizes knowledge for indexing.** It writes
+  short distillations, at a configurable granularity, into `.kb/` directories
+  beside their sources. Cards are plain markdown and can be searched without an
+  index.
+
+They meet in three places:
+
+- **Card handler.** `kbi` recognizes `*.kb.md` as its own type and can build an
+  index from cards alone, which is a more effective index than one built from
+  raw content (D12).
+- **Card refresh.** `kbi --update-cards` detects new, changed, and deleted
+  sources and runs `/kb-card` on the affected directories. `/kb-card` still
+  writes the cards.
+- **Bookkeeping helpers.** `/kb-card` calls `kbi hash` and `kbi manifest-sync`
+  so that hashing has one owner (D23).
+
+Writing a summary for someone to read is a third concern, and belongs to neither
+system (D24).
+
 ## 3. Design Principles
 
 These are the load-bearing rules. Decisions below are applications of them.
@@ -57,7 +89,8 @@ These are the load-bearing rules. Decisions below are applications of them.
   wants it, in multiple copies, without duplication risk.
 - **P3 — Synthesis before retrieval.** A card is a lossy, judgment-laden
   *distillation* (core principles + best quotes), not raw text. This is the one
-  thing no search engine provides and the only thing that serves purpose #1.
+  thing no search engine provides, and it is what makes the index worth
+  reviewing (purpose #1).
   Retrieval (search) is recall; it sits on top of synthesis, never replaces it.
 - **P4 — Bottom-up vocabularies, groomed not authored.** Tags and terms are born
   on cards, reconciled against what already exists at authoring time, and
@@ -336,6 +369,18 @@ Each decision records the choice and why; supersessions are noted in the addenda
   analysis per directory even when nothing changed) and hand-computed hash
   serializations (produced divergent `dir_hash` formulas across manifests).
   (P5, P6; PRD §6 R-UPD-*)
+
+- **D24 — Cards are human-readable, but they are not the human's summary.** A card
+  summarizes its source *for indexing*: enough to show what the source holds and
+  to judge whether it is relevant. It stays plain, readable markdown by choice
+  (P5), so a person can inspect, correct, and grep it. Being readable does not
+  make it reading material. When Jon wants a summary to read or study, it is
+  generated as an ordinary visible document outside `.kb/`, by tooling other than
+  `/kb-card`. The test is who the text is for: if it helps something find the
+  source, it belongs in the card; if someone would sit down and read it, it
+  belongs in a visible file. Consequence: a card must never hold the only copy of
+  content someone relies on for reading. Deleting every `.kb/` directory should
+  cost only index analysis and curation, both of which can be redone. (P1, P5)
 
 ## 5. Card Schema (current)
 
@@ -659,7 +704,8 @@ Conclusion: **they are complementary, not a fork** — the card layer is the ide
 
 - A card performs **synthesis** (distillation to core principles + best quotes).
   A vector index performs **none** — it returns raw chunks. Purpose #1 (periodic
-  human review) is served *only* by the card; you cannot review a vector store.
+  human review) needs an index a person can read, and that index is generated from
+  cards; you cannot review a vector store.
 - The corpus has heavy duplication (multiple versions per lesson) and boilerplate.
   Raw RAG has no notion of *canonical*; it returns near-duplicate, low-signal
   chunks and burns the context window. The card is the one curated representation.

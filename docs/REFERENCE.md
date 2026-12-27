@@ -14,7 +14,13 @@ and the **catalog** (the cross-repo aggregate). Two sides operate on them:
 - **Author-side** — `/kb-card`, run inside a content repo, writes cards and the
   segmentation manifest. These are committed with that repo.
 - **Catalog-side** — `kbi`, run separately, reads cards *read-only* and generates
-  the catalog (slices and/or a mind map). It never writes into a content repo.
+  the catalog (slices and/or a mind map). Indexing never writes into a content
+  repo. The exception is the optional `--update-cards` pass, which runs `/kb-card`
+  on stale directories and commits their `.kb/` changes (§5.7).
+
+Cards exist so that sources can be *found*. They are readable markdown, but a
+summary meant for reading or study belongs in a visible document outside `.kb/`,
+never only in a card (`DESIGN_PRINCIPLES_AND_DECISIONS.md` §2.1 and D24).
 
 Artifacts and where they live:
 
@@ -26,9 +32,11 @@ Artifacts and where they live:
 | Catalog config        | a `kbi` config file (YAML)    | author              | `kbi`                    |
 | Slice                 | `<catalog>/index/<domain>.md` | `kbi` (generated)   | consumers, humans        |
 
-`kbi` indexes only `*.kb.md` cards; it ignores `kb.yml` and `segmentation.yml`
-(those are author-side). All content kbi consumes lives inside `*.kb.md` — no
-out-of-band companion files.
+In a card-only catalog (`types: {include: [card]}`), `kbi` indexes only `*.kb.md`
+cards. It can also index markdown and Freeplane files directly; the config's
+`types` setting decides. Everything it indexes about a card lives inside the
+`*.kb.md` itself: `kb.yml` and `segmentation.yml` are author-side and never
+become index content.
 
 ## 1. The Card — `<name>.kb.md`
 
