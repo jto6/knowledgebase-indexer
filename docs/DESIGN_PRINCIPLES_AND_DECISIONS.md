@@ -167,7 +167,7 @@ Each decision records the choice and why; supersessions are noted in the addenda
   locally, and sits on top of the card layer. (P3, P5) — see Addendum A.
 - **D11 — `/kb-import` is retired.** Built around old Claude Code limits, it was
   superseded by cards + native source reading; its one residual role (archiving
-  volatile remote URLs) is now fulfilled by `/kb-card`'s URL capture (D15). The
+  volatile remote URLs) is now fulfilled by `/distill -save` (D15). The
   command has been removed. (P6) — see Addenda D and G.
 - **D12 — Catalog scope is the set of enabled built-in *types*; a card is a
   type.** Handlers are built into kbi (they are not config); the config only
@@ -208,23 +208,24 @@ Each decision records the choice and why; supersessions are noted in the addenda
   `locked`, `source_hash`, `density`, `density_overrides`); it is *not* a card
   index (the cards themselves and `ls *.kb.md` already provide that).
   (P3, P4) — see §6.4. Renamed from `cards.yml` by D21.
-- **D15 — Remote/URL sources are handled by capturing a local text artifact that
-  becomes the *operational* source of truth.** A card cannot be co-located with a
-  remote source (a YouTube URL has no local home), so `/kb-card <url>` fetches a
-  **transcript** (via `/distill`), writes it as a *visible* local source document
-  — the directory's content, browsable and re-segmentable, the same role a
-  lesson's `Plan.md` plays — and distills the card from it. The card's `source`
-  lists the **URL first** (canonical "dig deeper") and the local capture second
-  (the analyzable basis for `-resegment` / drift). Two tiers of truth: the local
-  capture is the *operational* source of truth (what every automated step reads);
-  the URL is the *canonical* original (human/Claude fallback). Fidelity is
-  recorded in `meta.capture` (`transcript` or `transcript+visual`). Visual
-  capture is **automatic**: a cheap probe of a few frames plus a scan for
-  on-screen references decides whether the video carries content on screen;
-  `-visual`/`-no-visual` override. It only enriches the same local text
-  artifact, so it needed no architectural change. (P1, P3, P5) — see Addendum G
-  (amended 2026-09-20); this also absorbs the residual `/kb-import` role (D11,
-  Addendum D).
+- **D15 — `/kb-card` works on local files only; `/distill -save` brings remote
+  sources in.** A card cannot be co-located with a remote source (a YouTube URL
+  has no local home). `/distill -save <url>` therefore saves a visible local
+  original first (a video's **transcript**, a web page's text, or the PDF itself),
+  writes a readable `<stem>.summary.md` beside it (D24), and then runs `/kb-card`
+  on the original. From there the original is an ordinary document in an ordinary
+  directory. The card is distilled from the original, never from the summary,
+  which would make it a summary of a summary. The summary gets no card of its own
+  (`*.summary.md` is a built-in source exclude), because two cards for one item
+  would compete in the index; the card links to it through its `summary` field.
+  The card's `source` still lists the **URL first** (canonical "dig deeper") and
+  the local original second. Two tiers of truth: the local original is the
+  *operational* source of truth (what every automated step reads); the URL is the
+  *canonical* one (human/Claude fallback). `meta.capture` records fidelity
+  (`transcript` or `transcript+visual`). *(Amended 2026-12-27: `/kb-card <url>`
+  used to do the capture itself, which left the card holding the only summary and
+  made the card system responsible for acquiring content.)* (P1, P3, P5, D24) —
+  see Addendum G.
 - **D16 — `output.format` selects only serialization; the model is one superset,
   partitioned by domain.** Handlers populate a single render-independent model
   (the superset of what they can encode); a renderer emits *every* non-empty,
@@ -747,7 +748,7 @@ cover almost all of its use. It should be removed or reduced to a single narrow
 job — archiving volatile remote URLs that may change or disappear (the one thing a
 `source:` link cannot guarantee). The only salvageable idea is `source_hash` for
 staleness detection, now folded into the card schema. Now **retired**: that
-residual archiving role is fulfilled by `/kb-card`'s URL capture (D15,
+residual archiving role is fulfilled by `/distill -save` (D15,
 Addendum G), so the command and its `.kbmap` have been removed (D11, P6).
 
 ### Addendum E — Per-directory `.kb/` vs. top-level mirror
@@ -819,4 +820,13 @@ it is worth it. Keeping the capture visible and
 editable is also a feature: messy auto-transcripts can be cleaned, then re-distilled.
 
 This capture role is the residual purpose previously earmarked for `/kb-import`
-(Addendum D), now folded into `/kb-card`, so `/kb-import` can be retired.
+(Addendum D). It was first folded into `/kb-card`.
+
+*Amended 2026-12-27:* capture moved to `/distill -save`, unchanged in how it works.
+Folding it into `/kb-card` had joined three separate jobs: acquiring a source,
+summarizing it for a reader, and summarizing it for the index. Only the last is the
+card system's job. In practice the reader's summary went missing, because the card
+was the only distillation written and it sat in a hidden directory. Now `/distill`
+acquires and writes for the reader, `/kb-card` writes for the index, and
+`/distill -save` runs both as a convenience. `/kb-card` run by hand on a local file
+does not need `/distill`.

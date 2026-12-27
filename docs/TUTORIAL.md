@@ -59,21 +59,20 @@ run with `-plan` first (see Overrides).
 
 ### Capture a talk from a URL (e.g. a sermon)
 
-A remote source (a YouTube sermon) has no local home, so `/kb-card` captures it
-first: it downloads the **transcript**, writes it as a visible local file, and
-distills a card whose `source` links back to the video.
+A remote source (a YouTube sermon) has no local home, and `/kb-card` works only on
+local files. `/distill -save` brings it in: it saves the **transcript** as a visible
+local file, writes a summary for you to read, and runs `/kb-card` on the transcript.
 
 ```bash
-cd ~/dev/spiritual/sermons      # an area with its own .kb/kb.yml (e.g. domain: spiritual)
-/kb-card https://www.youtube.com/watch?v=XXXXXXXX
+/distill -save https://www.youtube.com/watch?v=XXXXXXXX
 ```
 
-Result: a visible transcript `sermons/<slug>.md` (the browsable, re-segmentable
-source) and a card `sermons/.kb/<slug>.kb.md` whose `source` lists the YouTube URL
-(to watch later) plus the local transcript. The video file itself is never kept.
+Result: a visible transcript `sermons/<church>/<slug>.md` (the browsable,
+re-segmentable source), a readable `<slug>.summary.md` beside it, and a card `sermons/.kb/<slug>.kb.md` whose `source` lists the YouTube URL
+(to watch later) plus the local transcript, and whose `summary` links to the summary. The video file itself is never kept.
 
 For a spoken-word talk the transcript is the whole message, and that is all
-you get. When the video shows slides, code, or diagrams, `/kb-card` notices (it
+you get. When the video shows slides, code, or diagrams, `/distill -save` notices (it
 looks at a few frames first) and also captures what is on screen, merged into the
 transcript at the moment it appeared. `-no-visual` skips that for a faster run;
 `-visual` forces it if the detection missed.

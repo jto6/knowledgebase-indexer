@@ -95,6 +95,8 @@ Optional:
 - `related` — lateral (non-prerequisite) links. (Reserved; use sparingly.)
 - `created` / `updated` — ISO dates. `updated` vs the source date flags staleness.
 - `source_hash` — `sha256:<hex>`; change-detection for regeneration.
+- `summary` — link to the readable `<stem>.summary.md` beside the source, when one
+  exists (§1.6). For readers of the card to follow; not used for drift detection.
 - `meta` — open map for domain-specific keys (e.g. `scripture`, `section`,
   `cve`; and `capture` for remote sources — see §1.6), so the core schema stays
   universal.
@@ -150,7 +152,7 @@ meta:
 ### 1.6 Remote sources and capture
 
 A card cannot be co-located with a remote source (a URL has no local home). The
-authoring step (`/kb-card <url>`) fetches a **transcript** and writes it as a
+command `/distill -save <url>` fetches a **transcript** and writes it as a
 *visible* local source document in the directory (browsable and re-segmentable);
 the card sidecars it in `.kb/`. Conventions:
 
@@ -159,6 +161,8 @@ the card sidecars it in `.kb/`. Conventions:
 - `meta.capture` records the capture method/fidelity: `transcript` or
   `transcript+visual`; with visuals, `meta.visual` records
   `{frames_read, visuals, trigger}`.
+- `/distill -save` also writes `<stem>.summary.md`, the summary meant for reading.
+  It gets no card; the original's card links to it through `summary`.
 - Filename: a URL has no source stem, so the card and capture are named from the
   slug (e.g. a date-prefixed slug).
 
@@ -166,7 +170,7 @@ The local capture is the *operational* source of truth (what tools read); the UR
 is the *canonical* original (human fallback). **Visual capture**
 (`transcript+visual` = spoken text + verbatim on-screen text + short visual
 descriptions, merged into the transcript at their timestamps) is **automatic**:
-`/kb-card` probes a few frames of the video and scans the transcript for
+`/distill -save` probes a few frames of the video and scans the transcript for
 on-screen references, and captures visuals when either shows the video carries
 content on screen. `-visual` forces it; `-no-visual` suppresses it. Frame
 selection is done by `~/.claude/bin/video-frames`. See
@@ -293,6 +297,8 @@ Optional:
   here are appended to those defaults:
     - `*.conflict*` — Google Drive / OneDrive sync-conflict artefacts
     - `*.mm.md` — markdown outputs from mm2md conversion (derived, not source)
+    - `*.summary.md` — readable summaries written by `/distill -save`; the card is
+      made from the original beside them
     - `CLAUDE.md` — Claude Code project instructions (never a KB source)
 
   Example — also exclude PDFs that are export copies of a `.pptx`:
@@ -519,11 +525,8 @@ manual review. It does **not** run `kbi`.
          [-domain <d>] [-level 1|2|3] [-quotes | -no-quotes]
 ```
 
-- `source` — file, directory, URL, or omitted (current directory). A URL is
-  captured to a local transcript first (see §1.6), with visuals when the video
-  shows content on screen.
-- `-visual` / `-no-visual` — force or suppress visual capture of a URL source
-  (normally decided automatically; see §1.6).
+- `source` — file, directory, or omitted (current directory). For a URL, use
+  `/distill -save <url>` (see §1.6).
 - `-r` — recurse: author a card per unit across the tree.
 - `-plan` — propose/update `segmentation.yml` and **stop before authoring** —
   the review/adjustment gate.
@@ -952,7 +955,7 @@ unmanaged directories that hold card sources, so areas needing a first
 - Only directories the config would index are visited (include roots, minus
   `directories.exclude` and hidden directories).
 - Card sources are `.md`, `.markdown` and `.mm` files, minus `*.kb.md` cards and
-  the source excludes in effect (the built-ins `CLAUDE.md`, `*.mm.md`,
+  the source excludes in effect (the built-ins `CLAUDE.md`, `*.mm.md`, `*.summary.md`,
   `*.conflict*`, minus any lifted by the nearest `kb.yml`
   `override_default_source_exclude`, plus its `source_exclude`). Binary
   formats (`.pdf`, `.docx`, `.pptx`) are not counted.
